@@ -1,8 +1,8 @@
 name: 새해 아침 날씨 갱신
 on:
   schedule:
-    - cron: '25 */3 26-30 12 *'
-    - cron: '25 * 31 12 *'
+    # 예약은 늦거나 빠질 때가 있어 30분마다 걸어 둠. 받은 지 50분이 안 됐으면 스크립트가 쉼 (세계 표준시, 한국 1월 1일 08:43까지)
+    - cron: '13,43 * 26-31 12 *'
   workflow_dispatch:
 permissions:
   contents: write

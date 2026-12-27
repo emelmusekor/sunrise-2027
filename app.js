@@ -17,6 +17,7 @@ const mins = t => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1
 const clock = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const stamp = s => { const m = /\d+-(\d+)-(\d+)T(\d+:\d+)/.exec(s || ''); return m ? `${+m[1]}월 ${+m[2]}일 ${m[3]}` : ''; };
 const eve = p => /12월/.test(p.leaveDay || '');
+const kst = s => Date.parse(`${s}:00+09:00`), HOUR = 36e5;
 const ext = (u, t, c = '') => `<a href="${esc(u)}" target="_blank" rel="noopener"${c}>${t}</a>`;
 const spot = id => (wx.spots || {})[P[id].wx] || {};
 const land = id => sky[P[id].sky];
@@ -225,7 +226,7 @@ const parts = {
   weather(p, id) {
     const s = spot(id), f = s.fc, k = s.kma, pr = s.prob; if (!f && !k && !pr) return '';
     const on = pr && Math.round(pr.n * pr.clear / 100), up = p.kind === SEA ? '바닷가' : '산 위', row = (a, b) => b ? `<div><dt>${a}</dt><dd>${b}</dd></div>` : '';
-    const town = k && [k.sky && esc(k.sky), k.pop != null && `강수확률 ${k.pop}%`, k.temp != null ? `${k.hour ?? 8}시 기온 ${deg(k.temp)}` : k.tmin != null && `기온 ${deg(k.tmin)}에서 ${deg(k.tmax)}`].filter(Boolean).join(', ');
+    const town = k && [k.sky && esc(k.sky), k.pop != null && `강수확률 ${k.pop}%`, k.temp != null ? `${k.hour ?? 8}시 기온 ${deg(k.temp)}` : k.tmin != null && `기온 ${deg(k.tmin)}에서 ${deg(k.tmax)}`].filter(Boolean).join(', ') + (kst(wx.updated) - kst(s.kma_at) > 3 * HOUR ? ` (${stamp(s.kma_at)} 기준)` : '');
     return `<section class="b b-wx"><h3>날씨</h3>${pr ? `<p class="wx-p"><b>${pr.clear}<i>%</i></b><span>해를 볼 확률</span></p><div class="dots" aria-hidden="true">${Array.from({ length: pr.n }, (_, i) => `<i${i < on ? ' class="on"' : ''}></i>`).join('')}</div><p>세계 예보기관 3곳의 계산 ${pr.n}개를 점으로 그렸습니다. 주황 점 ${on}개는 해 뜰 때 구름이 절반 이하인 계산입니다.</p>` : ''}
     <dl class="facts">${f ? row(`해 뜰 때 ${up}`, `기온 ${deg(f.temp)}, 바람 초속 ${Math.round(f.wind)}m, <strong>체감온도 ${deg(f.chill)}</strong>`) + row('밤사이 눈', f.snow_night >= .1 ? `${f.snow_night}cm` : '') : ''}${row(p.kind === SEA ? '기상청 동네예보' : '기상청 동네예보(산 아래 마을)', town)}</dl>
     ${wx.kma_text?.lines?.length ? `<details><summary>기상청 새해 첫날 전망 (${stamp(wx.kma_text.issued)} 발표)</summary>${wx.kma_text.lines.map(t => `<p>${esc(t)}</p>`).join('')}</details>` : ''}<p class="stamp">${stamp(wx.updated)} 예보</p></section>`;
@@ -423,6 +424,47 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go]'
 const hashed = () => { const h = decodeURIComponent(location.hash.slice(1)); return P[h] ? h : null; };
 addEventListener('popstate', e => { const id = hashed() || e.state?.id; if (!id) return; choose(id, { quiet: !!e.state, go: !e.state }); });
 
+/* ---------- 저장된 예보가 3시간 넘게 지났으면 지금 예보를 받는다 (계산은 tools/update_weather.py 와 같음) ---------- */
+const DAY = '2027-01-01', KEEP = 'sunrise-2027-forecast', LEVEL = [[950, 540], [925, 760], [900, 990], [850, 1460]];
+const recent = t => Date.now() - kst(t) < 3 * HOUR, one = v => Math.round(v * 10) / 10;
+function put(n) {
+  const spots = { ...wx.spots };
+  for (const i in n.spots) spots[i] = { ...spots[i], ...n.spots[i] };
+  wx = { ...wx, updated: n.updated, spots }; refresh();
+}
+async function renew() {
+  if (recent(wx.updated) || Date.now() > kst(`${DAY}T12:00`)) return;
+  try { const c = JSON.parse(localStorage.getItem(KEEP)); if (c && recent(c.updated)) return put(c); } catch {}
+  const places = await load('tools/places.json');
+  const ask = (host, path, q) => load(`https://${host}/v1/${path}?${new URLSearchParams({ latitude: places.map(p => p.lat), longitude: places.map(p => p.lon), timezone: 'Asia/Seoul', start_date: DAY, end_date: DAY, wind_speed_unit: 'ms', ...q })}`).then(a => [].concat(a));
+  const [F, ...E] = await Promise.all([
+    ask('api.open-meteo.com', 'forecast', { hourly: ['temperature_2m', 'snowfall', 'wind_speed_10m', ...LEVEL.flatMap(([q]) => [`temperature_${q}hPa`, `wind_speed_${q}hPa`])] }),
+    ...['ecmwf_ifs025', 'gfs025', 'icon_global'].map(m => ask('ensemble-api.open-meteo.com', 'ensemble', { hourly: 'cloud_cover', models: m }))]);
+  const spots = {};
+  places.forEach((p, i) => {
+    const j = Math.floor(p.hour), val = (h, k) => { const a = h[k], v = a?.[j], w = a?.[Math.min(j + 1, a.length - 1)]; return v == null || w == null ? null : v + (w - v) * (p.hour - j); };
+    const o = spots[p.id] = {}, v = k => val(F[i].hourly, k);
+    let T, V, n = 0, ok = 0;
+    if (p.elev >= 450 && LEVEL.every(([q]) => v(`wind_speed_${q}hPa`) != null)) { /* 산 위는 그 높이의 기온과 바람 */
+      const e = clamp(p.elev, 540, 1460), g = LEVEL.findIndex((_, x) => e <= LEVEL[x + 1][1]), [a, b] = [LEVEL[g], LEVEL[g + 1]], w = (e - a[1]) / (b[1] - a[1]);
+      const mix = k => v(`${k}_${a[0]}hPa`) * (1 - w) + v(`${k}_${b[0]}hPa`) * w;
+      T = mix('temperature') - Math.max(0, p.elev - 1460) * .0065; V = mix('wind_speed');
+    } else { /* 낮은 곳은 하루 안에 받은 기상청 아침 기온 */
+      const s = wx.spots?.[p.id] || {}, q = Date.now() - kst(s.kma_at) < 24 * HOUR ? s.kma : null, b = q?.temp ?? q?.tmin;
+      T = b == null ? v('temperature_2m') : b - Math.max(0, p.elev - 50) * .0065; V = v('wind_speed_10m');
+    }
+    if (T != null && V != null) {
+      const c = V * 3.6;
+      o.fc = { temp: one(T), wind: one(V), chill: Math.round(T > 10 || c < 4.8 ? T : 13.12 + .6215 * T - 11.37 * c ** .16 + .3965 * c ** .16 * T), snow_night: one(F[i].hourly.snowfall.slice(0, 8).reduce((x, y) => x + (y || 0), 0)) };
+    }
+    for (const R of E) for (const k in R[i].hourly) if (k.startsWith('cloud_cover')) { const c = val(R[i].hourly, k); if (c != null) { n++; ok += c <= 50; } }
+    if (n >= 40) o.prob = { clear: Math.round(100 * ok / n), n };
+  });
+  const n = { updated: new Date(Date.now() + 9 * HOUR).toISOString().slice(0, 16), spots };
+  try { localStorage.setItem(KEEP, JSON.stringify(n)); } catch {}
+  put(n);
+}
+
 /* ---------- 시작 ---------- */
 let seen = 0;
 addEventListener('resize', () => {
@@ -444,6 +486,7 @@ Promise.allSettled([load('sky.json'), load('weather.json', { cache: 'no-cache' }
   refresh();
   const nav = performance.getEntriesByType('navigation')[0]?.type;
   if (link && nav === 'navigate') detail.scrollIntoView();
+  renew().catch(() => {}); /* 못 받으면 저장된 예보를 그대로 보여 준다 */
 });
 addEventListener('load', () => $$('img[loading=lazy]', strips).forEach(i => { i.loading = 'eager'; }));
 })();

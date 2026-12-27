@@ -56,7 +56,8 @@ def chill(t, v):
     return t if t > 10 or v < 4.8 else 13.12 + 0.6215 * t - 11.37 * v ** .16 + 0.3965 * v ** .16 * t
 
 now = dt.datetime.now(KST)
-if now > dt.datetime(2027, 1, 1, 12, tzinfo=KST): sys.exit('새해 아침이 지나 갱신을 멈춤')
+if now > dt.datetime(2027, 1, 1, 12, tzinfo=KST): print('새해 아침이 지나 갱신을 멈춤'); sys.exit(0)
+if os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and old.get('updated') and now - dt.datetime.fromisoformat(old['updated']).replace(tzinfo=KST) < dt.timedelta(minutes=50): print('받은 지 50분이 안 되어 쉼'); sys.exit(0)
 res = {p['id']: dict(old.get('spots', {}).get(p['id'], {})) for p in P}; log = []
 with ThreadPoolExecutor(3) as ex:
     fs = {c: ex.submit(kma, c) for c in sorted({p['kma'] for p in P})}; ft = ex.submit(kma_text)
