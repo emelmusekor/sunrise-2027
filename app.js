@@ -163,8 +163,8 @@ function rows() {
   const cell = (l, v, c = '') => v === '' || v == null ? '' : `<span><i>${l}</i><b${c}>${v}</b></span>`;
   const mark = id => id === cur ? ' aria-current="true"' : '';
   $('#rows').innerHTML = list.matches
-    ? `<ul class="rows">${V.map(v => `<li class="row" data-id="${v.id}"${mark(v.id)}><a href="#${v.id}"><img src="img/${v.f.f}_s.webp" alt="" loading="lazy" ${box(v.f)}><span class="row-n">${esc(v.p.name)}<small>${esc(v.p.area)}</small></span><span class="row-p">${v.pr == null ? '' : `<b>${v.pr}%</b>`}${esc(v.sk || '')}</span><span class="row-v">${cell('체감', v.ch == null ? '' : deg(v.ch), g.ch(v.ch))}${cell('출발', (eve(v.p) ? '31일 ' : '') + esc(v.p.leave), g.lv(leaveAt(v.p)))}${cell('걷기', walk(v), g.wk(v.up))}${cell('해 보임', v.sun)}${cell('떡국', esc(v.tt || '없음'))}${cell('숯가마', v.km == null ? '' : dur(v.km), g.kn(v.km))}</span>${v.p.alert ? `<span class="al">${esc(brief(v.p.alert))}</span>` : ''}</a></li>`).join('')}</ul>`
-    : `<table class="tbl"><thead><tr><th scope="col">장소</th><th scope="col">해를 볼 확률</th><th scope="col">체감온도</th><th scope="col">평택 출발</th><th scope="col">걷는 시간</th><th scope="col">해 보이는 시각</th><th scope="col">떡국</th><th scope="col">가까운 참숯가마</th></tr></thead>${V.map(v => `<tbody data-id="${v.id}"${mark(v.id)}><tr><td class="c-n"><a href="#${v.id}"><img src="img/${v.f.f}_s.webp" alt="" loading="lazy" ${box(v.f)}><span>${esc(v.p.name)}<small>${esc(v.p.area)}</small></span></a></td><td class="c-p">${v.pr == null ? '' : `<b${g.pr(v.pr)}>${v.pr}%</b>`}<small>${esc(v.sk || '')}</small></td><td><span${g.ch(v.ch)}>${v.ch == null ? '' : deg(v.ch)}</span></td><td><span${g.lv(leaveAt(v.p))}>${esc(v.p.leave)}</span>${eve(v.p) ? '<small>12월 31일</small>' : ''}</td><td><span${g.wk(v.up)}>${walk(v)}</span></td><td>${v.sun || ''}</td><td>${v.tt ? esc(v.tt) : '<span class="no">없음</span>'}</td><td>${v.k ? `<span${g.kn(v.km)}>차로 ${dur(v.km)}</span><small>${esc(v.k.region)}</small>` : ''}</td></tr>${v.p.alert ? `<tr class="al-r"><td colspan="8"><span class="al">${esc(brief(v.p.alert))}</span></td></tr>` : ''}</tbody>`).join('')}</table>`;
+    ? `<ul class="rows">${V.map(v => `<li class="row" data-id="${v.id}"${mark(v.id)}><a href="#${v.id}"><img src="img/${v.f.f}_s.webp" alt="" loading="lazy" ${box(v.f)}><span class="row-n">${esc(v.p.name)} <small>${esc(v.p.area)}</small></span><span class="row-p">${v.pr == null ? '' : `<b>${v.pr}%</b>`}</span><span class="row-v">${cell('기상청', esc(v.sk || ''))}${cell('체감', v.ch == null ? '' : deg(v.ch), g.ch(v.ch))}${cell('출발', (eve(v.p) ? '31일 ' : '') + esc(v.p.leave), g.lv(leaveAt(v.p)))}${cell('걷기', walk(v), g.wk(v.up))}${cell('해 보임', v.sun)}${cell('떡국', esc(v.tt || '없음'))}${cell('숯가마', v.km == null ? '' : dur(v.km), g.kn(v.km))}</span>${v.p.alert ? `<span class="al">${esc(brief(v.p.alert))}</span>` : ''}</a></li>`).join('')}</ul>`
+    : `<table class="tbl"><thead><tr><th scope="col">장소</th><th scope="col">해를 볼 확률</th><th scope="col">체감온도</th><th scope="col">평택 출발</th><th scope="col">걷는 시간</th><th scope="col">해 보이는 시각</th><th scope="col">떡국</th><th scope="col">가까운 참숯가마</th></tr></thead>${V.map(v => `<tbody data-id="${v.id}"${mark(v.id)}><tr><td class="c-n"><a href="#${v.id}"><img src="img/${v.f.f}_s.webp" alt="" loading="lazy" ${box(v.f)}><span>${esc(v.p.name)}<small>${esc(v.p.area)}</small></span></a></td><td class="c-p">${v.pr == null ? '' : `<b${g.pr(v.pr)}>${v.pr}%</b>`}${v.sk ? `<small>기상청 ${esc(v.sk)}</small>` : ''}</td><td><span${g.ch(v.ch)}>${v.ch == null ? '' : deg(v.ch)}</span></td><td><span${g.lv(leaveAt(v.p))}>${esc(v.p.leave)}</span>${eve(v.p) ? '<small>12월 31일</small>' : ''}</td><td><span${g.wk(v.up)}>${walk(v)}</span></td><td>${v.sun || ''}</td><td>${v.tt ? esc(v.tt) : '<span class="no">없음</span>'}</td><td>${v.k ? `<span${g.kn(v.km)}>차로 ${dur(v.km)}</span><small>${esc(v.k.region)}</small>` : ''}</td></tr>${v.p.alert ? `<tr class="al-r"><td colspan="8"><span class="al">${esc(brief(v.p.alert))}</span></td></tr>` : ''}</tbody>`).join('')}</table>`;
 }
 $('#tools').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -192,11 +192,11 @@ function kiln(k, min, h) {
   return `<article class="kiln"><${h}>${esc(k.name)}</${h}><p class="rg">${esc(k.region)}${min ? `, 차로 ${dur(min)}` : ''}</p><dl>${row('1월 1일', k.jan1, ' class="jan"')}${row('시간', k.hours)}${row('값', k.price)}${row('먹을 것', k.food)}</dl>${kbtns(k)}</article>`;
 }
 const parts = {
-  shots(p) {
-    const s = p.photos, one = (f, i) => `<button type="button" class="shot" data-i="${i}" style="--ar:${f.w / f.h}${i ? '' : `;aspect-ratio:${clamp(f.w / f.h, .8, 2)};background:#26304D url(img/${f.f}_s.webp) ${(f.hx ?? .5) * 100}% ${(f.hy ?? .5) * 100}%/cover`}"><img src="img/${f.f}${i ? '_s' : ''}.webp" alt="${esc(f.cap)}, 크게 보기" loading="lazy" ${box(f)}></button>`;
-    return `<div class="b-shots"><div class="shots n${Math.min(5, s.length)}">${one(s[0], 0)}${s.length > 1 ? `<div class="small">${s.slice(1, 5).map((f, i) => one(f, i + 1)).join('')}</div>` : ''}</div><p class="cap">사진 ${credits(s)}</p></div>`;
+  top(p) {
+    const s = p.photos.slice(0, 5), one = (f, i) => `<button type="button" class="shot${i ? '' : ' big'}" data-i="${i}" style="--ar:${(f.w / f.h).toFixed(4)}${i ? '' : `;background-image:url(img/${f.f}_s.webp)`}"><img src="img/${f.f}${i ? '_s' : ''}.webp" width="${f.w}" height="${f.h}" alt="${esc(f.cap)}, 크게 보기" loading="lazy"></button>`;
+    return `<div class="top n${s.length}" style="--big:${(s[0].w / s[0].h).toFixed(4)}">${one(s[0], 0)}${s.length > 1 ? `<div class="small">${s.slice(1).map((f, i) => one(f, i + 1)).join('')}</div>` : ''}<p class="cap">사진 ${credits(s)}</p>
+    <div class="b-in"><p class="line">${esc(p.line)}</p><p class="meta">${esc(p.area)}${p.drive ? `, ${esc(D.from)}에서 ${p.drive.km}km, 막히지 않을 때 차로 ${dur(p.drive.min)}` : ''}</p></div></div>`;
   },
-  intro: p => `<div class="b-in"><p class="line">${esc(p.line)}</p><p class="meta">${esc(p.area)}${p.drive ? `, ${esc(D.from)}에서 ${p.drive.km}km, 차로 ${dur(p.drive.min)}` : ''}</p></div>`,
   plan(p) {
     if (!p.plan?.length) return '';
     const M = planMinutes(p), at = m => toneAt(sunAlt(p.start?.lat || 37, p.start?.lon || 128, m));
@@ -215,10 +215,12 @@ const parts = {
   },
   ridge(p, id) {
     const k = land(id); if (!k) return '';
-    const v = mins(k.full);
+    const v = mins(k.full), az = Math.round(sunAt(k, mins(k.first))[0]);
+    const side = az < 134 ? '동쪽과 남동쪽 사이' : az > 136 ? '남동쪽과 남쪽 사이' : '남동쪽';
     return `<section class="b b-ridge"><h3>해 뜨는 쪽</h3><div class="rg-pic"><div class="rg-svg"></div><p class="rg-time"><b></b><span></span></p></div><div class="rg-ax" aria-hidden="true"></div>
     <input class="rg-r" type="range" min="420" max="540" step="1" value="${v}" aria-label="시각"><div class="rg-tk" aria-hidden="true"><span>07:00</span><span>07:30</span><span>08:00</span><span>08:30</span><span>09:00</span></div>
-    <p class="txt">${p.view ? `해를 보는 곳은 ${esc(p.view)}입니다. ` : ''}${esc(p.open)}</p><p class="txt">${k.first}에 해 윗부분이 보이기 시작하고 ${k.full}에 다 올라옵니다.</p></section>`;
+    <p class="txt">해는 동쪽에서 남쪽으로 ${az - 90}도 돌아간 곳, ${side}에서 뜹니다. ${k.first}에 해 윗부분이 보이기 시작하고 ${k.full}에 다 올라옵니다.</p>
+    ${p.view || p.open ? `<p class="txt">${p.view ? `해를 보는 곳은 ${esc(p.view)}입니다. ` : ''}${esc(p.open)}</p>` : ''}</section>`;
   },
   weather(p, id) {
     const s = spot(id), f = s.fc, k = s.kma, pr = s.prob; if (!f && !k && !pr) return '';
@@ -237,7 +239,7 @@ const parts = {
   warn(p) {
     const t = (p.tel || []).map(phoneBtn).join(''), m = (p.more || []).map(x => `<li>${ext(x.u, esc(x.t))}</li>`).join('');
     if (!p.warn?.length && !t && !m) return '';
-    return `<section class="b b-warn">${p.warn?.length ? `<h3>조심할 것</h3><ul class="warn">${p.warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}${t ? `<div class="tel">${t}</div>` : ''}${m ? `<ul class="more">${m}</ul>` : ''}</section>`;
+    return `<section class="b b-warn">${p.warn?.length ? `<h3>조심할 것</h3><ul class="warn">${p.warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}${t || m ? `<div class="ask-in">${t ? `<div class="tel">${t}</div>` : ''}${m ? `<ul class="more">${m}</ul>` : ''}</div>` : ''}</section>`;
   }
 };
 const detail = $('#detail');
@@ -245,7 +247,7 @@ function buildDetail() {
   const p = P[cur], i = strip.indexOf(cur), opt = k => { const l = strip.filter(x => (P[x].kind === SEA) === (k === SEA)); return l.length ? `<optgroup label="${k}">${l.map(x => `<option value="${x}"${x === cur ? ' selected' : ''}>${esc(P[x].name)}</option>`).join('')}</optgroup>` : ''; };
   detail.innerHTML = `<div class="bar"><div class="wrap"><h2 class="vh" id="dt-name">${esc(p.name)}</h2><label class="bar-s"><span class="vh">다른 장소 고르기</span><span class="bar-n" aria-hidden="true">${esc(p.name)}<svg viewBox="0 0 14 9"><path d="M1.5 1.5L7 7l5.5-5.5"/></svg></span><select>${opt('산')}${opt(SEA)}</select></label><button type="button" data-step="-1"${i ? '' : ' disabled'}>이전</button><button type="button" data-step="1"${i < strip.length - 1 ? '' : ' disabled'}>다음</button></div></div>
   ${p.alert ? `<div class="al-top"><p class="wrap">${esc(p.alert)}</p></div>` : ''}
-  <div class="wrap dt">${parts.shots(p)}${parts.intro(p)}${parts.plan(p)}${parts.start(p)}${parts.ridge(p, cur)}${parts.weather(p, cur)}${parts.tteok(p)}${parts.after(p)}${parts.warn(p)}</div>`;
+  <div class="wrap dt">${parts.top(p)}${parts.plan(p)}${parts.start(p)}${parts.ridge(p, cur)}${parts.weather(p, cur)}${parts.tteok(p)}${parts.after(p)}${parts.warn(p)}</div>`;
   ridge(); tick();
 }
 detail.addEventListener('change', e => { if (e.target.matches('select')) choose(e.target.value, { keep: true }); });
@@ -308,7 +310,7 @@ function ridge() {
   const sunXY = m => { const [az, alt] = sunAt(k, m); return [X(az), m < full ? yA + (yB - yA) * (m - first) / (full - first) : Y(alt) + gap * Math.max(0, 1 - (m - full) / 28), alt, az]; };
   const track = []; for (let m = first; m <= 541; m += 2) { const s = sunXY(m); track.push(`${s[0].toFixed(1)} ${s[1].toFixed(1)}`); }
   const F = small ? 12.5 : 14.5, wide = t => [...t].reduce((n, c) => n + (/[가-힣]/.test(c) ? 1 : c === ' ' ? .3 : .62), 0) * F;
-  const [sx, sy, , az0] = sunXY(full), taken = [[sx - R - 3, sy - R - 3, sx + R + 3, sy + R + 3]], names = [];
+  const [sx, sy] = sunXY(full), az0 = sunAt(k, first)[0], taken = [[sx - R - 3, sy - R - 3, sx + R + 3, sy + R + 3]], names = [];
   for (let m = first; m <= 541; m += 3) { const s = sunXY(m); taken.push([s[0] - 3, s[1] - 3, s[0] + 3, s[1] + 3]); }
   const free = b => b[0] > 4 && b[2] < W - 4 && !taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]);
   k.peaks.forEach(([nm, az, , km]) => {
@@ -401,7 +403,7 @@ $('.v-stage').addEventListener('touchend', e => { if (!tx || (visualViewport && 
 function choose(id, { go, keep, quiet } = {}) {
   if (!P[id]) return;
   const same = id === cur; let hold = null;
-  if (keep && !same) { const bar = $('.bar', detail).getBoundingClientRect().bottom, b = $$('.b,.b-shots', detail).filter(x => x.getBoundingClientRect().top <= bar + 40).pop(); if (b) hold = [b.classList[b.classList.length - 1], b.getBoundingClientRect().top]; }
+  if (keep && !same) { const bar = $('.bar', detail).getBoundingClientRect().bottom, b = $$('.b,.top', detail).filter(x => x.getBoundingClientRect().top <= bar + 40).pop(); if (b) hold = [b.matches('.top') ? 'top' : b.classList[1], b.getBoundingClientRect().top]; }
   if (!same) {
     cur = id;
     $$('.st', strips).forEach(b => { const on = b.dataset.id === id; b.setAttribute('aria-pressed', on); b.tabIndex = on ? 0 : -1; });
@@ -418,7 +420,7 @@ function choose(id, { go, keep, quiet } = {}) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) choose(b.dataset.go, { go: true }); });
 const hashed = () => { const h = decodeURIComponent(location.hash.slice(1)); return P[h] ? h : null; };
-addEventListener('popstate', e => { const id = hashed(); if (!id) return; choose(id, { quiet: !!e.state, go: !e.state }); });
+addEventListener('popstate', e => { const id = hashed() || e.state?.id; if (!id) return; choose(id, { quiet: !!e.state, go: !e.state }); });
 
 /* ---------- 시작 ---------- */
 let seen = 0;
