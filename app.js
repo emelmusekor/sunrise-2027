@@ -326,7 +326,7 @@ function ridge() {
     const c = (X(90 + far[0] * .2) + X(90 + far[1] * .2)) / 2, w = F * 1.8, py = Y(hor[far[0]]), at = [c, c - W * .12, c + W * .12, c - W * .2].find(v => free([v - w, py - F - 12, v + w, py - 6]));
     if (at) names.push(`<text x="${at.toFixed(1)}" y="${(py - 9).toFixed(1)}">수평선</text>`);
   }
-  const marks = [450, 480, 510, 540].map(m => { const s = sunXY(m); return s[2] - horAt(s[3]) > 1.1 && s[1] > R ? `<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${small ? 3.2 : 4}"/><text x="${(s[0] + (small ? 9 : 12)).toFixed(1)}" y="${(s[1] + F * .36).toFixed(1)}">${clock(m)}</text>` : ''; }).join('');
+  const marks = [450, 480, 510, 540].map(m => { const s = sunXY(m); return s[2] - horAt(s[3]) > 1.1 && s[1] > R ? `<g data-m="${m}"><circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${small ? 3.2 : 4}"/><text x="${(s[0] + (small ? 9 : 12)).toFixed(1)}" y="${(s[1] + F * .36).toFixed(1)}">${clock(m)}</text></g>` : ''; }).join('');
   /* 물 위의 땅은 물가에서 자름 */
   const shore = [.45, .14, .06, .06], coast = (a, s, e, l) => { /* 물가 선은 멀리 있는 끝이 수평선, 가까운 쪽이 그 아래 */
     const z = Y(low), b = Y(low - shore[l]), p = s ? z : b, q = e < 300 ? z : b, c = s && e < 300 ? z + (b - z) * .5 : (p + q) / 2 + (b - z) * .2;
@@ -360,6 +360,7 @@ function ridge() {
     const a = inkOn(c[1]), b = inkOn(mix(c[1], c[2], .6));
     all('.way', 'stroke', a); all('.way', 'opacity', .62); all('.marks', 'fill', a); all('.names', 'fill', b);
     $$('.names path', pic).forEach(n => n.setAttribute('stroke', b));
+    $$('.marks g', pic).forEach(n => { n.style.opacity = Math.abs(n.dataset.m - m) < 9 ? 0 : 1; }); /* 해 그림과 겹치는 눈금은 숨김 */
     const t = $q('.rg-time'); t.style.color = inkOn(mix(c[0], c[1], .3));
     const say = m < first ? `해가 ${sea ? '수평선' : '능선'} 아래에 있습니다` : m < full ? '해가 올라오는 중입니다' : '해가 보입니다';
     t.firstElementChild.textContent = clock(m); t.lastElementChild.textContent = say; slide.setAttribute('aria-valuetext', `${clock(m)}, ${say}`);
