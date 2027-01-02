@@ -81,7 +81,7 @@ function sunAlt(lat, lon, m) {
 function best() {
   const top = ids.filter(i => P[i].kind !== SEA && spot(i).prob).sort((a, b) => spot(b).prob.clear - spot(a).prob.clear).slice(0, 3), el = $('#best');
   el.hidden = !top.length;
-  el.innerHTML = `<p>지금 예보로 해를 볼 확률이 높은 산 (${stamp(wx.updated)})</p><div class="best-l">${top.map(i => `<button type="button" data-go="${i}">${esc(P[i].short)} <b>${spot(i).prob.clear}%</b></button>`).join('')}</div>`;
+  el.innerHTML = `<p>${Date.now() > kst(`${DAY}T12:00`) ? `${stamp(wx.updated)} 예보에서 해를 볼 확률이 높았던 산` : `지금 예보로 해를 볼 확률이 높은 산 (${stamp(wx.updated)})`}</p><div class="best-l">${top.map(i => `<button type="button" data-go="${i}">${esc(P[i].short)} <b>${spot(i).prob.clear}%</b></button>`).join('')}</div>`;
 }
 
 /* ---------- 지평선 띠 ---------- */
